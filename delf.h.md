@@ -88,3 +88,25 @@ Returns size that ELF64 occupies in Virtual Memory. First arg is buffer with ELF
 
 ### delf_load_at(void *buf, u64 size, u64 load_base): u64
 Returns address of entry point in loaded to Virtual Memory ELF64, or 0 at error. First arg is ELF64, second is size, third is base address in memory (pointer), where load program segments.
+
+## Variables 
+```c
+#define ELF_SHT_NULL      0
+#define ELF_SHT_PROGBITS  1 // Program Bits
+#define ELF_SHT_SYMTAB    2 // Symbol Table 
+#define ELF_SHT_STRTAB    3 // String Table
+#define ELF_SHT_RELA      4 // Relocations
+#define ELF_SHT_NOBITS    8
+#define ELF_SHT_DYNSYM    11 // Dynamic Symbol
+#define ELF_PT_LOAD    1
+#define ELF_PT_DYNAMIC 2
+#define R_X86_64_NONE        0
+#define R_X86_64_64          1
+#define R_X86_64_PC32        2
+#define R_X86_64_PLT32       4
+#define R_X86_64_GLOB_DAT    6
+#define R_X86_64_JUMP_SLOT   7
+#define R_X86_64_RELATIVE    8
+#define R_X86_64_32          10
+#define R_X86_64_32S         11
+```
