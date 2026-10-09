@@ -1,1 +1,5 @@
-Welcome to the Depressure wiki!
+Welcame at the Depressure wiki
+
+Here you can find everything about Depressure.
+
+API: 
