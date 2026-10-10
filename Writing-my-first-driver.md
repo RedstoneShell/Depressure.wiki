@@ -17,6 +17,7 @@ For start, check if you have installed `VS Code`, because its very good for writ
 
 Now open folder where you unpack downloaded ZIP of Depressure, if you idk how to make that, open [Depressure GitHub](https://github.com/RedstoneShell/Depressure/), found green button `<> Code`, click at it, and found `Download ZIP`, click to download ZIP, and unpack.
 
+### 2.2: Writing driver code
 After opening folder, click at `src/`, now create file `mydrv.h`, and write this:
 ```h
 #ifndef MYDRV_H // Anti-error flag for usage in 1+ C/C++ files
@@ -130,7 +131,11 @@ Don't lost add copying command, after `copy /Y acpi.elf image\Depressure\BOOT\ac
 copy /Y mydrv.elf image\Depressure\BOOT\mydrv.elf > nul
 ```
 
+## 2.3: Check work of driver
+
 Now open VS Code Terminal (Ctrl+Shift+~\`\Ё). Check if you have installed QEMU, if you have, enter `build.bat` and wait. After starting QEMU, wait before you see `Depressure Manager`, now enter `Ctrl+Alt+2`, and enter `xp /2xg 0x2999A0`, and you see 0000000123456789, if you see this, i congratulations you, you make own first driver for Depressure.
+
+## 2.4: Experiments with crash and some info from Depressure Author
 
 Also you can replace:
 ```c
