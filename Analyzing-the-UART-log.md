@@ -102,3 +102,211 @@ After kernel start driver init, ACPI loading first and log everything:
 [acpi] driver registration result=0x0000000000000000
 [acpi] initialization complete status=0x0000000000000000 tables=0x0000000000000007
 ```
+
+Driver start scanning ACPI table, and every sub-tables.
+
+At start, driver start to found first table: `Root System Description Pointer`, if you see, RSDP have revision 0x02, that means usage of ACPI 2.0+ that support 64bit address. After RSDP, driver start to find `Extended System Description Table`, after scan, he find 7 root writes and scan this writes. In XSDT>FACP driver found that ACPI support `System Interrupts` (SCI_EN=1) and `Power Off Function` (S5=1).
+
+After scan ACPI, driver refresh `Intel PIIX4`, and complete init with successful exit.
+
+### de1000 (e1000)
+After ACPI, e1000 internet card driver start initialization. He is not interesting, but here log:
+```text
+[de1000] init start
+[de1000] found device at slot 3
+[de1000] BAR0 = 0x81040000
+[de1000] PCI CMD before = 0x00000007
+[de1000] PCI CMD after  = 0x00000007
+[de1000] MMIO base = 0x0000000081040000
+[de1000] reset...
+[de1000] MAC = 52:54:00:12:34:56
+[de1000] --- Driver state ---
+[de1000] PCI bus:slot.func = 0:3.0
+[de1000] Vendor:Device    = 0x00008086:0x0000100E
+[de1000] BAR0 (raw)       = 0x81040000
+[de1000] MMIO base       = 0x0000000081040000
+[de1000] MAC              = 52:54:00:12:34:56
+[de1000] TX desc addr    = 0x000000000040FE60
+[de1000] TX buf addr     = 0x000000000040BE60
+[de1000] TX count        = 8
+[de1000] TX head         = 0
+[de1000] RX desc addr    = 0x000000000040BDD0
+[de1000] RX buf addr     = 0x0000000000407DD0
+[de1000] RX count        = 8
+[de1000] RX cur          = 0
+[de1000] --- E1000 registers ---
+[de1000] CTRL     = 0x00000000
+[de1000] STATUS   = 0x80080783
+[de1000] RCTL     = 0x04008006
+[de1000] TCTL     = 0x0004010A
+[de1000] RDBAL    = 0x0040BDD0
+[de1000] RDBAH    = 0x00000000
+[de1000] RDLEN    = 0x00000080
+[de1000] RDH      = 0x00000000
+[de1000] RDT      = 0x00000007
+[de1000] TDBAL    = 0x0040FE60
+[de1000] TDBAH    = 0x00000000
+[de1000] TDLEN    = 0x00000080
+[de1000] TDH      = 0x00000000
+[de1000] TDT      = 0x00000000
+[de1000] ICR      = 0x00000002
+[de1000] IMS      = 0x00000000
+[de1000] RAL      = 0x12005452
+[de1000] RAH      = 0x80005634
+[de1000] init done
+[de1000] registered as 'de1000'
+[de1000] === network test ===
+[de1000] ARP request -> 0x0A000202
+[de1000] ARP reply from 0x0A000202 mac=52:55:0A:00:02:02
+[de1000] gateway MAC resolved
+[de1000] ICMP echo -> 0x0A000202 id=43605 seq=1
+[de1000] ICMP echo reply from 0x0A000202 id=43605 seq=1 rtt~29024919 cycles
+[de1000] PING OK
+[de1000] === network test done ===
+```
+### dsimd
+After `de1000`, starts very needed driver, `dsimd`, he initialize SIMD (SSE/AVX) and provides API for working, he make this log:
+```text
+[dsimd] init start
+[dsimd] no XSAVE/AVX
+[dsimd] registered as 'dsimd'
+[dsimd] === API test ===
+[test] get_caps(&caps)     = 0x0000000000000000 (expect 0x0)
+[test] get_caps(0)         = 0x0000000000000003 (expect 0x3)
+[test] get_xcr0(&xcr0)     = 0x0000000000000005 xcr0=0x00000000
+[test] get_xcr0(0)         = 0x0000000000000003 (expect 0x3)
+[test] type_size(u64)      = 0x0000000000000000 bytes=0x0000000000000008
+[test] type_size(UNKNOWN)  = 0x0000000000000002 (expect 0x2)
+[test] type_size(NULL)     = 0x0000000000000003 (expect 0x3)
+[test] type_name(u32)      = 0x0000000000000000 name=u32
+[test] type_name(UNKNOWN)  = 0x0000000000000002 (expect 0x2)
+[test] type_name(NULL)     = 0x0000000000000003 (expect 0x3)
+[test] buffer_check(OK)    = 0x0000000000000000 (expect 0x0)
+[test] buffer_check(NULL)  = 0x0000000000000003 (expect 0x3)
+[test] buffer_check(data=0)= 0x0000000000000004 (expect 0x4)
+[test] buffer_check(type?) = 0x0000000000000002 (expect 0x2)
+[test] buffer_check(cnt=0) = 0x0000000000000001 (expect 0x1)
+[test] buffer_check(bytes?) = 0x0000000000000001 (expect 0x1)
+[test] buffer_check(align?)= 0x0000000000000006 (expect 0x06)
+[test] v256_zero           = 0x0000000000000005
+[test] v256_add_u64        = 0x0000000000000005 c0=0x0000000000000000 c3=0x0000000000000000
+[test] v256_xor            = 0x0000000000000005
+[test] v256_sum_u64        = 0x0000000000000005 sum=0x0000000000000000 (expect 0xA)
+[test] v256_add(0)         = 0x0000000000000003 (expect 0x3)
+[test] v256_add(out=0)     = 0x0000000000000003 (expect 0x3)
+[test] v512_zero           = 0x0000000000000005
+[test] v512_add_u64        = 0x0000000000000005 c0=0x0000000000000000 c7=0x0000000000000000
+[test] v512_xor            = 0x0000000000000005
+[test] v512_sum_u64        = 0x0000000000000005 sum=0x0000000000000000 (expect 0x24)
+[test] v512_add(0)         = 0x0000000000000003 (expect 0x3)
+[test] v512_add(b=0)       = 0x0000000000000003 (expect 0x3)
+[test] test_avx2           = 0x0000000000000005 (NOT_SUPPORTED)
+[test] test_avx512         = 0x0000000000000005 (NOT_SUPPORTED)
+[dsimd] === API test done ===
+```
+
+This is a result of initalizing SIMD, driver don't found AVX (in QEMU only SSE), and go to test SIMD, if you don't know what is that `0x0.....05 (excepted 0x5)`, is a `Depressure Status Codes`. You can see it at wiki/Depressure-Status.
+
+### PCI
+After initializing and testing SIMD, we have init of second needed driver, is a PCI.
+```text
+[pci] === PCI scan ===
+[0:0.0]
+  device  : 8086:1237  Intel 440FX Host Bridge
+  class   : Bridge / Host  (06:00:00)
+  revision: 0x02
+  location: bus=0 slot=0 func=0
+  hdr_type: 0x00
+
+[0:1.0]
+  device  : 8086:7000  Intel PIIX3 ISA Bridge
+  class   : Bridge / ISA  (06:01:00)
+  revision: 0x00
+  location: bus=0 slot=1 func=0
+  hdr_type: 0x80
+
+[0:1.1]
+  device  : 8086:7010  Intel PIIX3 IDE Controller
+  class   : Mass Storage / IDE  (01:01:80)
+  revision: 0x00
+  location: bus=0 slot=1 func=1
+  hdr_type: 0x00
+  BAR4    : I/O  base=0000C040
+
+[0:1.3]
+  device  : 8086:7113  Intel PIIX4 ACPI
+  class   : Bridge / Other  (06:80:00)
+  revision: 0x03
+  location: bus=0 slot=1 func=3
+  IRQ     : line=10 pin=1
+  hdr_type: 0x00
+
+[0:2.0]
+  device  : 1234:1111  QEMU QEMU Standard VGA
+  class   : Display / VGA  (03:00:00)
+  revision: 0x02
+  location: bus=0 slot=2 func=0
+  hdr_type: 0x00
+  BAR0    : MMIO base=80000000 size=16777216
+  BAR2    : MMIO base=81060000 size=4096
+
+[0:3.0]
+  device  : 8086:100E  Intel 82540EM Gigabit Ethernet
+  class   : Network / Ethernet  (02:00:00)
+  revision: 0x03
+  location: bus=0 slot=3 func=0
+  IRQ     : line=11 pin=1
+  hdr_type: 0x00
+  BAR0    : MMIO base=81040000 size=131072
+  BAR1    : I/O  base=0000C000
+
+[pci] devices found: 6
+[pci] registered as 'pci'
+```
+
+At start, `pci` start to find every device at PCI lines, and found theese components: Intel 440FX Host Bridge (North Bridge, he connect CPU with PCI bus), Intel PIIX3 ISA Bridge (South Bridge, he support deprecated architecture of ISA (I/O ports, system timer, etc.), Intel PIIX3 IDE Controller (Disk and CD-ROM(IDE/PATA interface) controller), Intel PIIX4 ACPI (Power control and system configuration controller, linked to IRQ 10), QEMU Standard VGA (VGA Graphics Videocard, standard emulated in QEMU videocard), Intel 82540EM Gigabit Ethernet (Emulated ethernet card, used in QEMU/VBox).
+
+## Dumping of loaded drivers
+After drivers initialization, kernel dump list of loaded files
+```text
+[kmain] cs=0x0000000000000048 ds=0x0000000000000050 ss=0x0000000000000050
+[kmain] mark 1
+[kmain] drivers found: 10
+[kmain] loading: acpi.elf
+[kmain] load[0] size=14600 base=0x0000000000400000 entry=0x0000000000400120 st=0x0000000000000000 (OK)
+[kmain] loading: de1000.elf
+[kmain] load[1] size=21264 base=0x0000000000404000 entry=0x0000000000404120 st=0x0000000000000000 (OK)
+[kmain] loading: dkbd.elf
+[kmain] load[2] size=3176 base=0x0000000000411000 entry=0x0000000000411120 st=0x0000000000000000 (OK)
+[kmain] loading: dmouse.elf
+[kmain] load[3] size=3992 base=0x0000000000412000 entry=0x0000000000412120 st=0x0000000000000000 (OK)
+[task] add[0] name=dmouse func=0x0000000000412130 period=1 stack=0x000000000111DC40-0x0000000001125C40 rsp=0x0000000001125B90
+[kmain] loading: dsimd.elf
+[kmain] load[4] size=15216 base=0x0000000000413000 entry=0x0000000000413120 st=0x0000000000000000 (OK)
+[kmain] loading: dws.elf
+[kmain] load[5] size=4776 base=0x0000000000417000 entry=0x0000000000417120 st=0x0000000000000000 (OK)
+[kmain] loading: mydrv.elf
+[kmain] load[6] size=2128 base=0x0000000000418000 entry=0x0000000000418120 st=0x0000000000000000 (OK)
+[kmain] loading: pci.elf
+[kmain] load[7] size=13112 base=0x0000000000419000 entry=0x0000000000419120 st=0x0000000000000000 (OK)
+[kmain] loading: uart.elf
+[kmain] load[8] size=3168 base=0x0000000000420000 entry=0x0000000000420120 st=0x0000000000000000 (OK)
+[kmain] loading: umcas.elf
+[kmain] load[9] size=3152 base=0x0000000000421000 entry=0x0000000000421120 st=0x0000000000000000 (OK)
+[task] add[1] name=umcas_drain func=0x00000000004211B0 period=1 stack=0x0000000001125C40-0x000000000112DC40 rsp=0x000000000112DB90
+[kmain] loaded: 10
+```
+
+At start he dump CS, DS and SS registers, is a 0x48, 0x50 and 0x50 for every reg, if convert this values into binary (01001000, 01010000) we see that last 2 bits is 0, that means Code Segment, Data Segment and Stack Segment in Ring 0 (here is Depressure Kernel).
+
+After kernel dump loaded files of drivers and information, for example get `[kmain] load[7] size=13112 base=0x0000000000419000 entry=0x0000000000419120 st=0x0000000000000000 (OK)`, here is loading of `pci` driver, `load[x]` means what is driver position in load list, `size` is the size of `elf64` binary file, `base` is address where is driver loaded, `entry` is the address of starting code, `st` is load status.
+
+## HPET Setup
+After dumping driver loading list, Kernel setup HPET (ACPI High Precision Event Timer):
+```text
+[kmain] HPET initialization: 0x0000000000000000 (OK)
+[kmain] HPET GAS space=0 width=0 offset=0 address=0x00000000FED00000
+[kmain] HPET MMIO=0x00000000FED00000 frequency=100000000 Hz timers=3
+```
+
+At start 0x0 means DEPRESSURE_SUCCESS. After we see GAS (Generic Address Structure from ACPI tables), `space=0` means System Memory (Timer mapping in sys memory, not at I/O ports), `width&offset=0` is a specific ACPI offsets for access to registers, `address` is a MMIO address of timer. At end, kernel setup HPET at 100MHz that get accuracy in 10 ns(nanoseconds), `timer=3` means that Hardware get 3 independent comparators (timer)
