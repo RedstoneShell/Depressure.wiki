@@ -148,7 +148,7 @@ at:
 __asm__ volatile ("ud2");
 ```
 
-And this is special instruction that makes #GP exception, and in VSCode terminal you can see:
+And this is special instruction that makes #UD(Invalid Opcode) exception, and in VSCode terminal you can see:
 ```text
 [kernel] exception Invalid Opcode vector=0x0000000000000006 error=0x0000000000000000
   rip=0x000000000041813B cs=0x0000000000000048 rflags=0x0000000000010202
