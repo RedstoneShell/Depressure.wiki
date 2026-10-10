@@ -309,4 +309,41 @@ After dumping driver loading list, Kernel setup HPET (ACPI High Precision Event 
 [kmain] HPET MMIO=0x00000000FED00000 frequency=100000000 Hz timers=3
 ```
 
-At start 0x0 means DEPRESSURE_SUCCESS. After we see GAS (Generic Address Structure from ACPI tables), `space=0` means System Memory (Timer mapping in sys memory, not at I/O ports), `width&offset=0` is a specific ACPI offsets for access to registers, `address` is a MMIO address of timer. At end, kernel setup HPET at 100MHz that get accuracy in 10 ns(nanoseconds), `timer=3` means that Hardware get 3 independent comparators (timer)
+At start 0x0 means DEPRESSURE_SUCCESS. After we see GAS (Generic Address Structure from ACPI tables), `space=0` means System Memory (Timer mapping in sys memory, not at I/O ports), `width&offset=0` is a specific ACPI offsets for access to registers, `address` is a MMIO address of timer. At end, kernel setup HPET at 100MHz that get accuracy in 10 ns(nanoseconds), `timer=3` means that Hardware get `3 independent comparators (timers)` in HPET block, that can use for `Interrupt Generation` or `Time Reference`.
+
+## Starting UART, init GUI and scan data.
+At end, kernel dump other information and start GUI:
+```text
+[kmain] uart driver registered, flushing buffer...
+[kmain] ncpu = 6
+[kmain] total RAM: 2047 MB
+[kmain] storage: 2 devices
+[kmain] boot mode: 1 (st=0x0000000000000000 (OK))
+[kmain] DepMgr entry=0x0000000000424120 st=0x0000000000000000 (OK)
+[DepMgr] Starting GUI...
+[task] add[2] name=DepMgr func=0x0000000000426CF0 period=1 stack=0x000000000112DC40-0x0000000001135C40 rsp=0x0000000001135B90
+[DepMgr] GUI ready.
+```
+
+At start kernel detect that UART Driver registered and flush message buffer with writing buffer at COM1. After it dump info about hardware, `ncpu` is count of Cores in CPU, `storage` is count of total HDD/SDD/CD-ROMs, at this point Depressure show `bmp` logo, and start GUI
+
+## Multitask start 
+This is a end of Kernel Boot Log, he dump tasks in multitask and query of calls
+```text
+[kmain] ===== TASK DUMP =====
+[kmain] task_count=3
+[kmain] task[0] name=dmouse func=0x0000000000412130 period=1 active=1 rsp=0x0000000001125B90 rip=0x0000000001001730 cs=0x0000000000000048
+[kmain] task[1] name=umcas_drain func=0x00000000004211B0 period=1 active=1 rsp=0x000000000112DB90 rip=0x0000000001001730 cs=0x0000000000000048
+[kmain] task[2] name=DepMgr func=0x0000000000426CF0 period=1 active=1 rsp=0x0000000001135B90 rip=0x0000000001001730 cs=0x0000000000000048
+[kmain] =====================
+[kmain] entering tasker loop
+[tick 1] switch -> task[1] name=umcas_drain func=0x00000000004211B0 rsp=0x000000000112DB90
+[tick 2] switch -> task[2] name=DepMgr func=0x0000000000426CF0 rsp=0x0000000001135B90
+[tick 3] switch -> task[0] name=dmouse func=0x0000000000412130 rsp=0x0000000001125B90
+[tick 4] switch -> task[1] name=umcas_drain func=0x00000000004211B0 rsp=0x000000000112DAD0
+[tick 5] switch -> task[2] name=DepMgr func=0x0000000000426CF0 rsp=0x0000000001135AD0
+```
+
+At start he dump tasks, for example get this: `[kmain] task[0] name=dmouse func=0x0000000000412130 period=1 active=1 rsp=0x0000000001125B90 rip=0x0000000001001730 cs=0x0000000000000048`, at start we have `task[0]`, is a number in query of task, `name` is a name of task, `func` is address of task handler, `period` is a delay between calls of this task in mcs (microseconds), `active` is mark that task not dead, `rsp` is a `stack pointer` of task, `rip` is a pointer at start of instructions for CPU for this task, `cs` is a Code Segment flag.
+
+After dumping task, core start last step, start multitask switcher, he log first switches of processes, for example get this: `[tick 1] switch -> task[1] name=umcas_drain func=0x00000000004211B0 rsp=0x000000000112DB90`, `[tick 1]` is a step of multitask, `task[1]` is a number of task in query selected by Round-Robin, `name=umcas_drain` is a name of task, `func` is address of task handler, `rsp` is a `stack pointer` of task. At this Boot Log ends and everything new is a Working Process Log.
