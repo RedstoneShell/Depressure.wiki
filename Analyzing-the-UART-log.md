@@ -347,3 +347,21 @@ This is a end of Kernel Boot Log, he dump tasks in multitask and query of calls
 At start he dump tasks, for example get this: `[kmain] task[0] name=dmouse func=0x0000000000412130 period=1 active=1 rsp=0x0000000001125B90 rip=0x0000000001001730 cs=0x0000000000000048`, at start we have `task[0]`, is a number in query of task, `name` is a name of task, `func` is address of task handler, `period` is a delay between calls of this task in mcs (microseconds), `active` is mark that task not dead, `rsp` is a `stack pointer` of task, `rip` is a pointer at start of instructions for CPU for this task, `cs` is a Code Segment flag.
 
 After dumping task, core start last step, start multitask switcher, he log first switches of processes, for example get this: `[tick 1] switch -> task[1] name=umcas_drain func=0x00000000004211B0 rsp=0x000000000112DB90`, `[tick 1]` is a step of multitask, `task[1]` is a number of task in query selected by Round-Robin, `name=umcas_drain` is a name of task, `func` is address of task handler, `rsp` is a `stack pointer` of task. At this Boot Log ends and everything new is a Working Process Log.
+
+# Kernel Program Log
+From `Depressure v0.2` kernel have `Heaps`(malloc/free), for work, find in `Pages` block, `dmemory.h`. Also with `v0.2` added new Kernel Program, is a LHGC.
+## LHGC
+We all know, that every program uses `Heaps` for store data in RAM, is a Data, Keys, Text and etc. But, we all know that some developers, lost to add in some segments of code function, that free heap, and this makes `Memory Leak`(Data in RAM that don't used anymore but don't cleared). For preventing this, in kernel added `LHGC`. This is a `Lightweight Heap Garbage Collector`, he scan every `Heap Memory Block` where every heaps, and make 64bit FNV1a hash of every heap, and store it in `Heap Block`. At every 2s (period of calling LHGC by kernel), he scan every heap hash, and if in some heaps hash is same 2+ scans, LHGC detect it as a possible `Memory Leak` and auto-Free this heap. For example here is log:
+```text
+[LHGC] scan start tick=1 slots=63 used=1
+[LHGC] scan done, dead=0 -> compact phase
+[LHGC] compact done: alive=1 reclaimed_total=0 free_slots=62
+[LHGC] scan start tick=17 slots=63 used=1
+[LHGC] scan done, dead=0 -> compact phase
+[LHGC] compact done: alive=1 reclaimed_total=0 free_slots=62
+[LHGC] scan start tick=33 slots=63 used=1
+[LHGC] LEAK slot=0 src=kmain_leak head=128 hash=0xD2DF819FF8E40725 same=2
+[LHGC] scan done, dead=1 -> compact phase
+```
+
+At start we see, that LHGC start at first `Multitask` loop, before this, Kernel register Memory Leak Heap for test LHGC, and we see, that LHGC see this `Memory Leak Heap` and free it.
