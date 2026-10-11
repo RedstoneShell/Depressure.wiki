@@ -133,7 +133,7 @@ copy /Y mydrv.elf image\Depressure\BOOT\mydrv.elf > nul
 
 ## 2.3: Check work of driver
 
-Now open VS Code Terminal (Ctrl+Shift+~\`\Ё). Check if you have installed QEMU, if you have, enter `build.bat` and wait. After starting QEMU, wait before you see `Depressure Manager`, now enter `Ctrl+Alt+2`, and enter `xp /2xg 0x2999A0`, and you see 0000000123456789, if you see this, i congratulations you, you make own first driver for Depressure.
+Now open VS Code Terminal (Ctrl+Shift+~ or ` or Ё). Check if you have installed QEMU, if you have, enter `build.bat` and wait. After starting QEMU, wait before you see `Depressure Manager`, now enter `Ctrl+Alt+2`, and enter `xp /2xg 0x2999A0`, and you see 0000000123456789, if you see this, i congratulations you, you make own first driver for Depressure.
 
 ## 2.4: Experiments with crash and some info from Depressure Author
 
