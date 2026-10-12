@@ -148,7 +148,7 @@ at:
 __asm__ volatile ("ud2");
 ```
 
-And this is special instruction that makes #UD(Invalid Opcode) exception, and in VSCode terminal you can see:
+And this is special instruction that makes #UD(Invalid Opcode) exception, and in VSCode terminal you can see (WARNING!: This log is `Deprecated` for Depressure v0.2, in v0.3 he difference, scroll down to see):
 ```text
 [kernel] exception Invalid Opcode vector=0x0000000000000006 error=0x0000000000000000
   rip=0x000000000041813B cs=0x0000000000000048 rflags=0x0000000000010202
@@ -156,4 +156,30 @@ And this is special instruction that makes #UD(Invalid Opcode) exception, and in
   rsi=0x0000000000200000 rdi=0x0000000001009900 rbp=0x00000000013B4FF8 rsp=0x00000000013B4CD0 rsp_before_iretq=0x00000000013B4AF0
 ```
 
-This is a what do `ud2`. Also by this log, you can see where you driver actually fail, in future i modify IDT code to write data what is process that crash, instruction, and terminating this task without HALT.
+Also in v0.3, you can see this log (This is a example log of making `ud2` in DepMgr at start of his poll):
+```text
+[kernel] === EXCEPTION ===
+[kernel] name:   Invalid Opcode
+[kernel] vector: 0x0000000000000006
+[kernel] error:  0x0000000000000000
+[kernel] task:   DepMgr
+[kernel] tick:   6
+[kernel] rip:    0x0000000000425E92
+[kernel] cs:     0x0000000000000048
+[kernel] rflags: 0x0000000000010246
+[kernel] rsp:    0x0000000001137828
+[kernel] rax:    0x0000000000425E70
+[kernel] rbx:    0x0000000000000000
+[kernel] rcx:    0x0000000000000000
+[kernel] rdx:    0x0000000000000000
+[kernel] rsi:    0x0000000000000000
+[kernel] rdi:    0x0000000000000000
+[kernel] rbp:    0x0000000001137898
+[kernel] ================
+[kernel] killing task, resuming scheduler
+[LHGC] scan start tick=1 slots=63 used=1
+[LHGC] scan done, dead=0 -> compact phase
+[LHGC] compact done: alive=1 reclaimed_total=0 free_slots=62
+[LHGC] scan start tick=17 slots=63 used=1
+[LHGC] scan done, dead=0 -> compact phase
+```
